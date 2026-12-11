@@ -1,8 +1,5 @@
 .env
 .env.local
 node_modules/
-bin/
-obj/
-.vs/
-*.user
-serviceAccountKey*.json
+*.json.key
+serviceAccount*.json
