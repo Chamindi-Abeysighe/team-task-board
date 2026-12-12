@@ -3,6 +3,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import BoardPage from "./pages/BoardPage";
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Route path="/signup" element={<SignupPage />} />
 
       <Route element={<ProtectedRoute />}>
+        <Route path="/projects/:projectId" element={<BoardPage />} />
         <Route path="/" element={<ProjectsPage />} />
       </Route>
 
