@@ -1,12 +1,33 @@
+using TaskBoard.API.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TaskBoard.API.Data;
+using TaskBoard.API.Dtos;
 using TaskBoard.API.Models;
+using TaskBoard.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Validation errors (400) use our consistent error shape
+        options.InvalidModelStateResponseFactory = ctx =>
+        {
+            var details = ctx.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    e => e.Key,
+                    e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray());
+
+            return new BadRequestObjectResult(
+                new ApiError(400, "ValidationFailed", "One or more fields are invalid.", details));
+        };
+    });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -15,6 +36,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
+
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"]
     ?? throw new InvalidOperationException("Missing Firebase:ProjectId in appsettings.json.");
@@ -36,6 +60,15 @@ builder.Services
 
         options.Events = new JwtBearerEvents
         {
+            // 401 with our consistent error shape
+            OnChallenge = async ctx =>
+            {
+                ctx.HandleResponse();
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await ctx.Response.WriteAsJsonAsync(
+                    new ApiError(401, "Unauthorized", "Missing or invalid token."));
+            },
+
             // On a valid token, make sure this user has a row in our users table
             OnTokenValidated = async ctx =>
             {
@@ -61,6 +94,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+app.UseMiddleware<ErrorHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
