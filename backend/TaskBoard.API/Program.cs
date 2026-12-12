@@ -96,7 +96,8 @@ builder.Services.AddAuthorization();
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                      ?? new[] { "http://localhost:5173" };
-                     builder.Services.AddCors(options =>
+
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
         policy.WithOrigins(allowedOrigins)
@@ -104,20 +105,9 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
               .AllowAnyMethod());
 });
 
-
 var app = builder.Build();
 
 app.UseCors("Frontend");
-app.UseMiddleware<ErrorHandlingMiddleware>();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseAuthentication();
-app.UseAuthorization();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
