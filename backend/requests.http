@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:5049
+@firebaseApiKey = FIREBASE_WEB_API_KEY
+@email = test1@example.com
+@password = TEST_PASSWORD
+@projectId = 1
+@taskId = 1
+
+### 0. Log in to Firebase and get an ID token (run this first; it lasts 1 hour)
+# @name login
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "returnSecureToken": true
+}
+
+### The token is read automatically from the login response
+@token = {{login.response.body.idToken}}
+
+### 1. List my projects (200)
+GET {{baseUrl}}/api/projects
+Authorization: Bearer {{token}}
+
+### 2. Create a project (201)
+POST {{baseUrl}}/api/projects
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Website redesign"
+}
+
+### 3. List tasks, with filters and paging (200)
+GET {{baseUrl}}/api/projects/{{projectId}}/tasks?status=To Do&priority=High&search=docs&page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### 4. Create a task (201)
+POST {{baseUrl}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Write docs",
+  "description": "Document the API",
+  "status": "To Do",
+  "priority": "High",
+  "dueDate": "2027-01-10"
+}
+
+### 5. Update a task / move it to Done (200)
+PUT {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Write docs",
+  "status": "Done",
+  "priority": "High",
+  "dueDate": "2027-01-10"
+}
+
+### 6. Delete a task (204)
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 7. Overdue tasks per assignee (200)
+GET {{baseUrl}}/api/reports/overdue-by-user
+Authorization: Bearer {{token}}
+
+### ---------- Error cases ----------
+
+### 8. No token (401)
+GET {{baseUrl}}/api/projects
+
+### 9. Past due date (400)
+POST {{baseUrl}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Old task",
+  "dueDate": "2020-01-01"
+}
+
+### 10. Someone else's project (404)
+GET {{baseUrl}}/api/projects/999999/tasks
+Authorization: Bearer {{token}}
