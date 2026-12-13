@@ -20,6 +20,7 @@ export default function BoardPage() {
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState("");
   const [selected, setSelected] = useState(null);
+  
 
   const { data: projects } = useAsync(listProjects, []);
   const projectName = projects?.find((p) => String(p.id) === projectId)?.name;
