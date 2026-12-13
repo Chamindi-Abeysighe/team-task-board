@@ -7,6 +7,7 @@ import { useDebounce } from "../hooks/useDebounce";
 import { listProjects } from "../services/projectService";
 import { createTask, deleteTask, listTasks, toPayload, updateTask } from "../services/taskService";
 import { PRIORITIES, STATUSES } from "../utils/constants";
+import TaskDetails from "../components/TaskDetails";
 
 export default function BoardPage() {
   const { projectId } = useParams();
@@ -18,6 +19,7 @@ export default function BoardPage() {
   const [editing, setEditing] = useState(null); // null = closed, "new" = create, or a task
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState("");
+  const [selected, setSelected] = useState(null);
 
   const { data: projects } = useAsync(listProjects, []);
   const projectName = projects?.find((p) => String(p.id) === projectId)?.name;
@@ -56,6 +58,7 @@ export default function BoardPage() {
     setBusyId(task.id);
     try {
       await deleteTask(task.id);
+      if (selected?.id === task.id) setSelected(null);
       reload();
     } catch (err) {
       setActionError(err.message);
@@ -63,6 +66,7 @@ export default function BoardPage() {
       setBusyId(null);
     }
   };
+  
 
   const clearFilters = () => {
     setPriority("");
@@ -130,6 +134,7 @@ export default function BoardPage() {
                     onEdit={setEditing}
                     onDelete={handleDelete}
                     onMove={handleMove}
+                    onOpen={setSelected}
                   />
                 ))}
               </section>
@@ -145,6 +150,14 @@ export default function BoardPage() {
           onCancel={() => setEditing(null)}
         />
       )}
+      {selected && !editing && (
+        <TaskDetails
+          task={tasks.find((t) => t.id === selected.id) ?? selected}
+          onClose={() => setSelected(null)}
+          onEdit={setEditing}
+        />
+      )}
+      
     </main>
   );
 }

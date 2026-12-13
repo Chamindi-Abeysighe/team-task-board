@@ -1,13 +1,13 @@
 import { STATUSES } from "../utils/constants";
 import { isOverdue } from "../utils/dates";
 
-export default function TaskCard({ task, busy, onEdit, onDelete, onMove }) {
+export default function TaskCard({ task, busy, onOpen, onEdit, onDelete, onMove }) {
   const overdue = isOverdue(task);
 
   return (
     <article className={`task-card ${overdue ? "overdue" : ""}`}>
       <div className="task-card-head">
-        <h3>{task.title}</h3>
+        <h3><button className="link-button" onClick={() => onOpen(task)}>{task.title}</button></h3>
         <span className={`badge priority-${task.priority.toLowerCase()}`}>{task.priority}</span>
       </div>
 
