@@ -6,3 +6,4 @@ obj/
 node_modules/
 *.json.key
 serviceAccount*.json
+frontend/.firebase/
