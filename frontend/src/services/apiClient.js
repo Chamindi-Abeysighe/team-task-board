@@ -43,5 +43,12 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
     );
   }
 
+  if (data === null) {
+    throw new ApiError(
+      response.status,
+      "The server returned an unexpected response. Check the API address."
+    );
+  }
+
   return data;
 }
