@@ -3,7 +3,6 @@ import { useAuth } from "../context/AuthContext";
 import { useComments } from "../hooks/useComments";
 import { addComment } from "../services/commentService";
 import { isOverdue } from "../utils/dates";
-import TaskComments from "./TaskComments";
 
 
 export default function TaskDetails({ task, onClose, onEdit }) {
@@ -65,8 +64,6 @@ export default function TaskDetails({ task, onClose, onEdit }) {
 
         {task.description && <p className="task-desc">{task.description}</p>}
         <button className="secondary" onClick={() => onEdit(task)}>Edit task</button>
-
-        <TaskComments taskId={task.id} />
 
         <h3>Comments</h3>
 
